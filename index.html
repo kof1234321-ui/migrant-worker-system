@@ -1,45 +1,52 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>移工業務管理</title><style>*{box-sizing:border-box}body{font-family:system-ui,"Microsoft JhengHei",sans-serif;margin:0;background:#eef3ef;color:#17352a}
-header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0b3d24,#14532d);color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;box-shadow:0 2px 10px #0003}
-header b{font-size:20px;letter-spacing:1px}header b:before{content:"◆ ";color:#86efac}
-.layout{display:flex;min-height:calc(100vh - 58px)}
-nav#tabs{width:190px;flex:0 0 190px;background:#0f4028;padding:16px 10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto}
-nav#tabs button{background:transparent;color:#d1fae5;border:0;text-align:left;padding:11px 14px;border-radius:10px;font-size:15px}
-nav#tabs button:hover{background:#166534;color:#fff}
-nav#tabs button.on{background:#fff;color:#14532d;font-weight:700;box-shadow:0 2px 8px #0003}
-main{flex:1;min-width:0;max-width:1280px;margin:0 auto;padding:18px;width:100%}
-.card{background:#fff;border-radius:16px;padding:20px;margin:0 0 16px;box-shadow:0 2px 12px #14532d14;border:1px solid #dce8de;overflow-x:auto}
-.card h2{margin:0 0 14px;color:#14532d;border-left:5px solid #16a34a;padding-left:10px;font-size:19px}
-button{background:#14532d;color:#fff;border:0;padding:9px 16px;border-radius:9px;cursor:pointer;margin:2px;font-size:14px}
-button:hover{background:#166534}button.sec{background:#e7efe9;color:#14532d}button.sec:hover{background:#d3e5d8}button.danger{background:#b91c1c}
-input,select{padding:9px 12px;border:1px solid #b9cdc0;border-radius:9px;margin:2px;font-size:14px;background:#fff}
+<title>移工業務管理</title><style>
+*{box-sizing:border-box}body{font-family:system-ui,"Microsoft JhengHei",sans-serif;margin:0;background:#e9eee9;color:#1c2b22}
+header{padding:18px 28px 6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header b{font-size:21px;font-weight:700}
+#user{color:#5b6b60;font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:10px 22px 40px}
+nav#tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 18px}
+nav#tabs button{background:transparent;color:#24352b;border:0;padding:9px 18px;border-radius:99px;font-size:16px;cursor:pointer}
+nav#tabs button:hover{background:#dbe5dc}
+nav#tabs button.on{background:#0d4d2e;color:#fff;font-weight:600}
+.card{background:#fff;border-radius:18px;padding:24px 26px;margin:0 0 18px;box-shadow:0 1px 6px #1c2b2210;overflow-x:auto}
+.card h2{margin:0 0 6px;font-size:20px}
+.card .sub{color:#6b7a6f;font-size:14px;margin:0 0 14px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:18px}
+.stat{background:#fff;border-radius:18px;padding:22px 26px;box-shadow:0 1px 6px #1c2b2210;cursor:default}
+.stat.clickable{cursor:pointer}.stat.clickable:hover{box-shadow:0 3px 14px #1c2b2222}
+.stat .lab{color:#6b7a6f;font-size:15px}
+.stat b{font-size:32px;display:block;margin:8px 0 6px;font-weight:700}
+.stat .note{color:#6b7a6f;font-size:14px}
+button{background:#0d4d2e;color:#fff;border:0;padding:9px 18px;border-radius:99px;cursor:pointer;margin:2px;font-size:14px}
+button:hover{background:#11603a}button.sec{background:#e7efe9;color:#0d4d2e}button.sec:hover{background:#d3e5d8}button.danger{background:#b91c1c}
+input,select{padding:9px 14px;border:1px solid #c4d2c7;border-radius:99px;margin:2px;font-size:14px;background:#fff}
 input:focus,select:focus{outline:2px solid #16a34a55;border-color:#16a34a}
-table{width:100%;border-collapse:collapse;min-width:640px;margin-top:10px}
-th{background:#14532d;color:#fff;padding:10px;text-align:left;white-space:nowrap;font-weight:600}
-th:first-child{border-radius:9px 0 0 0}th:last-child{border-radius:0 9px 0 0}
-td{padding:9px 10px;border-bottom:1px solid #e5eee7;text-align:left;white-space:nowrap}
-tbody tr:nth-child(even){background:#f4f9f5}tbody tr:hover{background:#e7f3ea}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.stat{background:linear-gradient(160deg,#f0f8f2,#e2f0e6);border:1px solid #cfe3d4;border-radius:14px;padding:18px;color:#3f5d4c}
-.stat b{font-size:26px;display:block;color:#14532d;margin:6px 0}
-.tag{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:99px;font-size:12px}
-#login{max-width:460px;margin:60px auto;text-align:center;padding:36px}
-#scrollctl{position:fixed;right:16px;bottom:16px;z-index:30;display:none;flex-direction:column;gap:6px;align-items:center;background:#14532dee;border-radius:14px;padding:8px;box-shadow:0 4px 16px #0004}
-#scrollctl button{background:#fff;color:#14532d;width:42px;height:36px;padding:0;font-weight:700}
+table{width:100%;border-collapse:collapse;min-width:640px;margin-top:12px}
+th{color:#6b7a6f;padding:10px;text-align:left;white-space:nowrap;font-weight:600;border-bottom:2px solid #e2eae3;font-size:14px}
+td{padding:10px;border-bottom:1px solid #edf1ed;text-align:left;white-space:nowrap;font-size:15px}
+tbody tr:hover{background:#f4f8f4}
+.syncrow{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #edf1ed}
+.syncrow:last-child{border-bottom:0}
+.syncrow .name{font-weight:700;min-width:130px}
+.syncrow .desc{color:#43544a;font-size:15px;line-height:1.7;flex:1;min-width:260px}
+.tag{padding:3px 12px;border-radius:99px;font-size:13px;white-space:nowrap}
+.tag.ok{background:#e3f2e4;color:#1d6b35}.tag.warn{background:#fdf0d5;color:#8a5a00}.tag.bad{background:#fde3e3;color:#9b1c1c}.tag.info{background:#e7efe9;color:#0d4d2e}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.subtabs button{background:#eef3ee;color:#24352b}.subtabs button.on{background:#0d4d2e;color:#fff}
+#login{max-width:460px;margin:70px auto;text-align:center;padding:40px}
+#msg{color:#9b1c1c}
+#scrollctl{position:fixed;right:16px;bottom:16px;z-index:30;display:none;flex-direction:column;gap:6px;align-items:center;background:#0d4d2eee;border-radius:14px;padding:8px}
+#scrollctl button{background:#fff;color:#0d4d2e;width:42px;height:36px;padding:0;border-radius:9px;font-weight:700}
 #scrollpct{color:#fff;font-size:12px;font-weight:700}
-dialog{border:0;border-radius:16px;padding:24px;max-width:480px;width:92%}dialog label{display:block;margin:8px 0}dialog input,dialog select{width:100%}
-@media(max-width:760px){.layout{flex-direction:column}nav#tabs{width:100%;flex:none;flex-direction:row;flex-wrap:wrap;height:auto;position:static;padding:10px}nav#tabs button{flex:1 1 30%;text-align:center;padding:9px 6px;font-size:14px}main{padding:12px}header b{font-size:17px}}
-@media print{header,nav,button,#scrollctl{display:none}.layout{display:block}}</style></head><body>
-<header><b>移工業務管理</b><span><span id="user"></span> <button class="sec" id="signout" style="display:none">登出</button></span></header>
-<main id="loginwrap">
-<div class="card" id="login"><h2>登入</h2><p>僅限管理員開通的 Google 帳號。所有開通同仁畫面相同。</p><button id="signin">使用 Google 登入</button><p id="msg"></p></div>
-</main>
-<div id="app" class="layout" style="display:none">
-<nav id="tabs"></nav>
-<main>
-
-<section id="view"></section>
-</main></div>
+dialog{border:0;border-radius:18px;padding:26px;max-width:480px;width:92%}dialog label{display:block;margin:8px 0}dialog input,dialog select{width:100%;border-radius:10px}
+@media(max-width:820px){.grid{grid-template-columns:1fr 1fr}main{padding:8px 12px 32px}header{padding:14px 16px 2px}nav#tabs button{padding:8px 13px;font-size:15px}.stat b{font-size:26px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+@media print{header,nav,button,#scrollctl,.subtabs{display:none}body{background:#fff}}
+</style></head><body>
+<header><b>移工業務管理</b><span><span id="user"></span> <button class="sec" id="accountsbtn" style="display:none">帳號權限管理</button> <button class="sec" id="signout" style="display:none">登出</button></span></header>
+<main id="loginwrap"><div class="card" id="login"><h2>登入</h2><p class="sub">僅限管理員開通的 Google 帳號。所有開通同仁畫面相同。</p><button id="signin">使用 Google 登入</button><p id="msg"></p></div></main>
+<div id="app" style="display:none"><main><nav id="tabs"></nav><section id="view"></section></main></div>
 <dialog id="dlg"><form method="dialog"><h3 id="dlgtitle"></h3><div id="dlgfields"></div>
 <button type="button" id="dlgsave">儲存</button><button type="button" class="sec" onclick="dlg.close()">取消</button></form></dialog>
 <script type="module">
@@ -52,89 +59,148 @@ const $=id=>document.getElementById(id);
 const money=n=>'NT$'+Number(n||0).toLocaleString('zh-TW');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COLS={
- workers:{label:'名冊',fields:[['name','姓名'],['code','編號'],['client','客戶'],['nationality','國籍'],['status','狀態'],['hireDate','到職日'],['arcExpiry','居留證到期']]},
+ workers:{label:'移工名冊',fields:[['name','姓名'],['code','編號'],['client','客戶'],['nationality','國籍'],['status','狀態'],['hireDate','到職日'],['arc','居留證號'],['arcExpiry','居留證到期']]},
  payroll:{label:'計薪核對',fields:[['period','月份'],['name','姓名'],['client','客戶'],['gross','應領'],['labor','勞保自付'],['health','健保自付'],['deduction','扣除'],['net','實付'],['payMethod','發薪方式']]},
  billing:{label:'客戶請款',fields:[['period','月份'],['client','客戶'],['count','人數'],['amount','請款金額'],['status','狀態']]},
- travel:{label:'出入境記錄',fields:[['name','姓名'],['client','客戶'],['exitDate','出境日'],['entryDate','入境日'],['status','狀態'],['days','天數']]},
+ travel:{label:'出入境記錄',fields:[['name','姓名'],['client','客戶'],['code','編號'],['outDate','出境日'],['inDate','入境日'],['days','天數']]},
  agency:{label:'仲介請款',fields:[['period','月份'],['agency','仲介'],['client','客戶'],['count','筆數'],['amount','請款金額'],['status','狀態']]},
- tasks:{label:'待辦流程',fields:[['title','事項'],['owner','負責人'],['dueDate','期限'],['status','狀態'],['note','備註']]}
+ tasks:{label:'待辦',fields:[['title','事項'],['owner','負責人'],['dueDate','期限'],['status','狀態'],['note','備註']]}
 };
-const TABS=[['overview','總覽'],['workers','名冊'],['payroll','計薪核對'],['payslip','薪資明細'],['cash','領現名單'],['billing','客戶請款'],['travel','出入境記錄'],['agency','仲介請款'],['expiry','文件到期'],['tasks','待辦流程'],['missing','缺漏資料'],['accounts','帳號權限管理']];
-let tab='overview',data={workers:[],payroll:[],billing:[],travel:[],agency:[],tasks:[],allowedUsers:[]},q='',filter='';
+const TABS=[['overview','總覽'],['workers','移工名冊'],['clients','客戶'],['travel','出入境記錄'],['salary','薪資'],['agency','仲介請款'],['billing','客戶請款'],['docs','文件'],['tasks','待辦'],['fees','費用']];
+let tab='overview',sub='payroll',data={workers:[],payroll:[],billing:[],travel:[],agency:[],tasks:[],allowedUsers:[]},q='',filter='',recvOpen=false;
 $('tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join('');
 $('tabs').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;q='';filter='';render();scrollTo(0,0)}};
+$('accountsbtn').onclick=()=>{tab='accounts';render();scrollTo(0,0)};
 $('signin').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$('msg').textContent=e.message);
 $('signout').onclick=()=>signOut(auth);
 let unsubs=[];
 onAuthStateChanged(auth,u=>{
  unsubs.forEach(f=>f());unsubs=[];
- if(!u){$('login').style.display='block';$('app').style.display='none';$('signout').style.display='none';$('user').textContent='';return}
- $('user').textContent=u.email;$('signout').style.display='';
+ if(!u){$('loginwrap').style.display='';$('app').style.display='none';$('signout').style.display='none';$('accountsbtn').style.display='none';$('user').textContent='';return}
+ $('user').textContent=u.email;$('signout').style.display='';$('accountsbtn').style.display='';
  let denied=false;
  for(const c of [...Object.keys(COLS),'allowedUsers']){
   unsubs.push(onSnapshot(collection(db,c),s=>{
    data[c]=s.docs.map(d=>({id:d.id,...d.data()}));
-   $('login').style.display='none';$('app').style.display='flex';render();
-  },e=>{if(!denied){denied=true;$('msg').textContent='此帳號尚未開通，請聯絡管理員。';$('login').style.display='block';$('app').style.display='none'}}));
+   $('loginwrap').style.display='none';$('app').style.display='';render();
+  },e=>{if(!denied){denied=true;$('msg').textContent='此帳號尚未開通，請聯絡管理員。';$('loginwrap').style.display='';$('app').style.display='none'}}));
  }
 });
+const isOut=r=>/廢聘|離職|逃逸|終止/.test(String(r.status||''));
+const latestPeriod=c=>data[c].map(r=>r.period).filter(Boolean).sort().pop()||'';
+const latestRows=c=>{const p=latestPeriod(c);return data[c].filter(r=>r.period===p)};
+function stats(){
+ const total=data.workers.length,inSvc=data.workers.filter(r=>!isOut(r)).length;
+ const now=new Date(),in30=data.workers.filter(r=>!isOut(r)&&[r.arcExpiry,r.passportExpiry].some(d=>d&&((new Date(d)-now)/864e5)>=0&&((new Date(d)-now)/864e5)<=30)).length;
+ const today=new Date().toISOString().slice(0,10);
+ const todo=data.tasks.filter(r=>r.dueDate&&r.dueDate<=today&&!/完成|已處理/.test(r.status||'')).length;
+ const bill=latestRows('billing'),billSum=bill.reduce((s,r)=>s+Number(r.amount||0),0);
+ const cashNames=new Set(data.payroll.filter(r=>r.payMethod==='領現').map(r=>r.name));
+ const missing=new Set([...data.workers.filter(r=>!r.arc).map(r=>r.name),...cashNames]).size;
+ const clientSet=new Set([...data.workers.map(r=>r.client),...bill.map(r=>r.client)].filter(Boolean));
+ return{total,inSvc,saved:total-inSvc,in30,todo,bill,billSum,billPeriod:latestPeriod('billing'),missing,clients:clientSet.size,
+  noArc:data.workers.filter(r=>!r.arc).length,cash:data.payroll.filter(r=>r.payMethod==='領現')};
+}
 function toolbar(extra=''){return `<div><input id="q" placeholder="搜尋關鍵字" value="${esc(q)}">${extra}<button class="sec" id="export">匯出 CSV</button></div>`}
+function importBar(c){return `<span><label class="tag info" style="cursor:pointer;padding:9px 16px">CSV 匯入<input type="file" id="csvfile" accept=".csv" style="display:none"></label><span id="note"></span></span>`}
 function table(rows,cols,actions){
  return `<table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}${actions?'<th>操作</th>':''}</tr></thead><tbody>${
  rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(fmt(c[0],r[c[0]]))}</td>`).join('')}${actions?`<td><button class="sec" data-edit="${r.id}">編輯</button><button class="danger" data-del="${r.id}">刪除</button></td>`:''}</tr>`).join('')||'<tr><td>無資料</td></tr>'}</tbody></table>`;
 }
-const fmt=(k,v)=>['gross','labor','health','deduction','net','amount'].includes(k)?money(v):v;
+const fmt=(k,v)=>['gross','labor','health','deduction','net','amount'].includes(k)?money(v):(v??'');
 function filtered(c){return data[c].filter(r=>(!q||JSON.stringify(r).includes(q))&&(!filter||r.client===filter||r.status===filter))}
-function clients(){return [...new Set(data.workers.map(r=>r.client).filter(Boolean))]}
+function clientList(){return [...new Set(data.workers.map(r=>r.client).filter(Boolean))]}
+function syncRows(st){
+ const pay=latestRows('payroll'),payPeriod=latestPeriod('payroll');
+ const gross=pay.reduce((s,r)=>s+Number(r.gross||0),0),ded=pay.reduce((s,r)=>s+Number(r.deduction||0),0),net=pay.reduce((s,r)=>s+Number(r.net||0),0);
+ const agPeriod=latestPeriod('agency'),ag=latestRows('agency');
+ const byClient={};data.workers.forEach(r=>{byClient[r.client]=(byClient[r.client]||0)+1});
+ const clientDesc=Object.entries(byClient).map(([k,v])=>`${k} ${v} 人`).join('、');
+ const row=(name,tag,cls,desc)=>`<div class="syncrow"><span class="name">${name}</span><span class="tag ${cls}">${tag}</span><span class="desc">${desc}</span></div>`;
+ return row('移工名冊','最新名冊','ok',`在職 ${st.inSvc} 人（名冊共 ${st.total} 人）・缺居留證號 ${st.noArc} 人・缺銀行帳號推定領現 ${st.cash.length} 人`)
+ +row('客戶','依最新名冊','ok',`合作中 ${st.clients} 家・${esc(clientDesc)}`)
+ +row('計薪 / 薪資明細表',payPeriod?`已同步 ${payPeriod}`:'待匯入',payPeriod?'ok':'bad',payPeriod?`${payPeriod} ${pay.length} 人・應領 ${money(gross)}・代扣 ${money(ded)}・實付 ${money(net)}・領現 ${st.cash.length} 人（帳號空白推定）・全數對應名冊`:'尚無計薪批次')
+ +row('客戶請款 / 應收款',st.billPeriod?`已同步 ${st.billPeriod}`:'待匯入',st.billPeriod?'ok':'bad',st.billPeriod?`${st.billPeriod} 合計 ${money(st.billSum)}・${st.bill.length} 家客戶（點上方應收款看細分）`:'尚無請款批次')
+ +row('仲介請款（力達）',agPeriod?`已同步 ${agPeriod}`:'待匯入',agPeriod?'ok':'warn',agPeriod?`${agPeriod} ${ag.length} 筆・合計 ${money(ag.reduce((s,r)=>s+Number(r.amount||0),0))}`:'尚無仲介請款批次，未以舊資料冒充當月')
+ +row('考勤','待匯入','bad','尚無考勤批次，待匯入各客戶考勤表，未以舊資料冒充')
+ +row('出入境記錄',data.travel.length?'已同步':'待匯入',data.travel.length?'ok':'bad',`共 ${data.travel.length} 筆・出境天數合計 ${data.travel.reduce((s,r)=>s+Number(r.days||0),0)} 天・名冊對照 ${st.total} 人`)
+ +row('文件 / 待辦 / 費用','依最新名冊','ok',`文件到期 30 天內 ${st.in30} 件・未完成待辦 ${data.tasks.filter(r=>!/完成|已處理/.test(r.status||'')).length} 件（逾期 / 今日 ${st.todo} 件）`)
+ +row('資料待補 / 到期提醒','依最新名冊','ok',`待補 ${st.missing} 人（缺居留證號 ${st.noArc}・缺帳號推定 ${st.cash.length}）・30 天內到期 ${st.in30} 件（只算在職）`);
+}
 function render(){
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
- const v=$('view');
+ const v=$('view'),st=stats();
  if(tab==='overview'){
-  const net=data.payroll.reduce((s,r)=>s+Number(r.net||0),0),bill=data.billing.reduce((s,r)=>s+Number(r.amount||0),0);
-  const cash=data.payroll.filter(r=>r.payMethod==='領現');
-  v.innerHTML=`<div class="card"><h2>總覽</h2><div class="grid">
-   <div class="stat">名冊人數<b>${data.workers.length}</b></div>
-   <div class="stat">在職<b>${data.workers.filter(r=>r.status==='在職').length}</b></div>
-   <div class="stat">計薪實付合計<b>${money(net)}</b></div>
-   <div class="stat">領現人數<b>${cash.length}</b>${money(cash.reduce((s,r)=>s+Number(r.net||0),0))}</div>
-   <div class="stat">應收款合計<b>${money(bill)}</b><button class="sec" id="recvbtn">展開各客戶</button><div id="recv" style="display:none">${data.billing.map(r=>`<p>${esc(r.client)}：${money(r.amount)}（${bill?((r.amount/bill)*100).toFixed(1):0}%）</p>`).join('')}</div></div>
-   <div class="stat">出入境記錄<b>${data.travel.length}</b></div></div></div>`;
-  const rb=$('recvbtn');if(rb)rb.onclick=()=>{const d=$('recv');d.style.display=d.style.display==='none'?'block':'none'};
- }else if(COLS[tab]){
-  const c=COLS[tab];
-  v.innerHTML=`<div class="card"><h2>${c.label}</h2>${toolbar(`<select id="filter"><option value="">全部客戶/狀態</option>${[...clients(),...new Set(data[tab].map(r=>r.status).filter(Boolean))].map(x=>`<option ${filter===x?'selected':''}>${esc(x)}</option>`).join('')}</select><button id="add">新增</button>`)}${table(filtered(tab),c.fields,true)}</div>`;
-  bindList(tab);
- }else if(tab==='payslip'){
-  const rows=filtered('payroll');
-  v.innerHTML=`<div class="card"><h2>薪資明細</h2>${toolbar('<button class="sec" id="print">列印</button>')}${rows.map(r=>`<div class="card"><h3>${esc(r.name)}（${esc(r.period)}）</h3><p>客戶：${esc(r.client)}｜應領 ${money(r.gross)}｜勞保自付 ${money(r.labor)}｜健保自付 ${money(r.health)}｜扣除 ${money(r.deduction)}｜<b>實付 ${money(r.net)}</b>｜${esc(r.payMethod)}</p></div>`).join('')||'無資料'}</div>`;
-  bindCommon('payroll');const pr=$('print');if(pr)pr.onclick=()=>window.print();
- }else if(tab==='cash'){
-  const rows=data.payroll.filter(r=>r.payMethod==='領現'&&(!q||JSON.stringify(r).includes(q)));
-  v.innerHTML=`<div class="card"><h2>領現名單</h2>${toolbar()}<p>共 ${rows.length} 人，合計 ${money(rows.reduce((s,r)=>s+Number(r.net||0),0))}</p>${table(rows,COLS.payroll.fields,false)}</div>`;
-  bindCommon('payroll',rows);
- }else if(tab==='expiry'){
-  const now=new Date(),rows=data.workers.map(r=>({name:r.name,client:r.client,arc:r.arc||'',arcExpiry:r.arcExpiry||'',passportExpiry:r.passportExpiry||''})).filter(r=>!q||JSON.stringify(r).includes(q));
-  const soon=rows.filter(r=>r.arcExpiry&&((new Date(r.arcExpiry)-now)/864e5)<=90);
-  v.innerHTML=`<div class="card"><h2>文件到期提醒</h2>${toolbar()}<p>90天內居留證到期：${soon.length} 人（無到期日欄位者顯示空白，請於名冊補齊）</p>${table(rows,[['name','姓名'],['client','客戶'],['arc','居留證號'],['arcExpiry','居留證到期'],['passportExpiry','護照到期']],false)}</div>`;
+  v.innerHTML=`<div class="grid">
+   <div class="stat"><div class="lab">在職移工（名冊現況）</div><b>${st.inSvc} 人</b><div class="note">名冊共 ${st.total} 人，含保存 ${st.saved} 人</div></div>
+   <div class="stat"><div class="lab">30 天內到期</div><b>${st.in30} 件</b><div class="note">居留證 / 護照 / 合約 / 體檢 / 保險</div></div>
+   <div class="stat"><div class="lab">逾期 / 今日待辦</div><b>${st.todo} 件</b><div class="note">未完成待辦共 ${data.tasks.filter(r=>!/完成|已處理/.test(r.status||'')).length} 件</div></div>
+   <div class="stat clickable" id="recvcard"><div class="lab">應收款</div><b>${money(st.billSum)}</b><div class="note">${esc(st.billPeriod)} 客戶請款合計・${st.bill.length} 家客戶・點入看細分</div>
+   <div id="recv" style="display:${recvOpen?'block':'none'};margin-top:12px">${st.bill.map(r=>`<div class="syncrow"><span class="name">${esc(r.client)}</span><span class="desc">${money(r.amount)}（${st.billSum?((r.amount/st.billSum)*100).toFixed(1):0}%）</span></div>`).join('')}</div></div>
+   <div class="stat"><div class="lab">資料待補</div><b>${st.missing} 人</b><div class="note">缺居留證號或銀行帳號</div></div>
+   <div class="stat"><div class="lab">合作客戶</div><b>${st.clients} 家</b><div class="note">客戶共 ${st.clients} 家</div></div></div>
+   <div class="card"><h2>模組同步狀態（以 ${esc(st.billPeriod||'最新月份')} 為準）</h2>
+   <p class="sub">所有區塊以最新名冊為準；計薪與客戶請款以最新月份批次顯示，舊月份保留歷史、不混入當月總覽。尚無當月來源的模組明確標示待匯入，不以舊資料冒充。</p>
+   ${syncRows(st)}</div>`;
+  $('recvcard').onclick=()=>{recvOpen=!recvOpen;render()};
+ }else if(tab==='clients'){
+  const rows=clientList().map(c=>({client:c,count:data.workers.filter(r=>r.client===c).length,inSvc:data.workers.filter(r=>r.client===c&&!isOut(r)).length,
+   bill:(st.bill.find(r=>r.client===c)||{}).amount||0})).filter(r=>!q||r.client.includes(q));
+  v.innerHTML=`<div class="card"><h2>客戶</h2>${toolbar()}${table(rows,[['client','客戶'],['count','名冊人數'],['inSvc','在職人數'],['bill','本月請款']],false)}</div>`;
   bindCommon('workers',rows);
- }else if(tab==='missing'){
-  const noArc=data.workers.filter(r=>!r.arc),cash=data.payroll.filter(r=>r.payMethod==='領現');
-  v.innerHTML=`<div class="card"><h2>缺漏資料清單</h2><p>缺居留證號：${noArc.length} 人</p>${table(noArc,[['name','姓名'],['client','客戶'],['code','編號']],false)}<p>無帳號推定領現：${cash.length} 人，合計 ${money(cash.reduce((s,r)=>s+Number(r.net||0),0))}</p>${table(cash,COLS.payroll.fields,false)}</div>`;
+ }else if(tab==='salary'){
+  const subs=[['payroll','計薪核對'],['payslip','薪資明細'],['cash','領現名單']];
+  let inner='';
+  if(sub==='payroll'){inner=`${toolbar(filterSel('payroll')+'<button id="add">新增</button>'+importBar('payroll'))}${table(filtered('payroll'),COLS.payroll.fields,true)}`}
+  else if(sub==='payslip'){const rows=filtered('payroll');
+   inner=`${toolbar('<button class="sec" id="print">列印</button>')}${rows.map(r=>`<div class="card" style="box-shadow:none;border:1px solid #edf1ed"><h3 style="margin:0 0 8px">${esc(r.name)}（${esc(r.period)}）</h3><p class="sub" style="margin:0">客戶：${esc(r.client)}｜應領 ${money(r.gross)}｜勞保自付 ${money(r.labor)}｜健保自付 ${money(r.health)}｜扣除 ${money(r.deduction)}｜<b>實付 ${money(r.net)}</b>｜${esc(r.payMethod)}</p></div>`).join('')||'無資料'}`}
+  else{const rows=data.payroll.filter(r=>r.payMethod==='領現'&&(!q||JSON.stringify(r).includes(q)));
+   inner=`${toolbar()}<p class="sub">共 ${rows.length} 人，合計 ${money(rows.reduce((s,r)=>s+Number(r.net||0),0))}</p>${table(rows,COLS.payroll.fields,false)}`}
+  v.innerHTML=`<div class="card"><h2>薪資</h2><div class="subtabs">${subs.map(([k,l])=>`<button data-sub="${k}" class="${sub===k?'on':''}">${l}</button>`).join('')}</div>${inner}</div>`;
+  v.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;q='';filter='';render()});
+  if(sub==='payroll')bindList('payroll');else{bindCommon('payroll');const pr=$('print');if(pr)pr.onclick=()=>window.print()}
+ }else if(tab==='docs'){
+  const now=new Date(),rows=data.workers.map(r=>({name:r.name,client:r.client,arc:r.arc||'',arcExpiry:r.arcExpiry||'',passportExpiry:r.passportExpiry||''})).filter(r=>!q||JSON.stringify(r).includes(q));
+  const noArc=data.workers.filter(r=>!r.arc);
+  v.innerHTML=`<div class="card"><h2>文件</h2><p class="sub">30 天內到期 ${st.in30} 件・缺居留證號 ${noArc.length} 人・無帳號推定領現 ${st.cash.length} 人（合計 ${money(st.cash.reduce((s,r)=>s+Number(r.net||0),0))}）</p>${toolbar()}${table(rows,[['name','姓名'],['client','客戶'],['arc','居留證號'],['arcExpiry','居留證到期'],['passportExpiry','護照到期']],false)}</div>`;
+  bindCommon('workers',rows);
+ }else if(tab==='fees'){
+  const ag=latestRows('agency');
+  v.innerHTML=`<div class="card"><h2>費用</h2><p class="sub">應收款 ${money(st.billSum)}（${esc(st.billPeriod)}）・仲介請款 ${ag.length?money(ag.reduce((s,r)=>s+Number(r.amount||0),0))+'（'+esc(latestPeriod('agency'))+'）':'尚無批次'}</p>
+  ${table(st.bill,COLS.billing.fields,false)}${ag.length?table(ag,COLS.agency.fields,false):''}</div>`;
  }else if(tab==='accounts'){
-  v.innerHTML=`<div class="card"><h2>帳號權限管理</h2><p>開通名單由管理員維護；新增同仁 Google 信箱即開通，刪除即停用。</p>
+  v.innerHTML=`<div class="card"><h2>帳號權限管理</h2><p class="sub">開通名單由管理員維護；新增同仁 Google 信箱即開通，刪除即停用。</p>
   <input id="newemail" placeholder="同仁 Google 信箱"><button id="adduser">開通</button>
   ${table(data.allowedUsers,[['id','信箱'],['name','姓名/備註']],true)}</div>`;
   $('adduser').onclick=async()=>{const e=$('newemail').value.trim();if(e)await setDoc(doc(db,'allowedUsers',e),{name:''})};
   v.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('確定停用此帳號？'))await deleteDoc(doc(db,'allowedUsers',b.dataset.del))});
   v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const n=prompt('姓名/備註');if(n!==null)updateDoc(doc(db,'allowedUsers',b.dataset.edit),{name:n})});
+ }else if(COLS[tab]){
+  const c=COLS[tab];
+  v.innerHTML=`<div class="card"><h2>${c.label}</h2>${toolbar(filterSel(tab)+'<button id="add">新增</button>'+importBar(tab))}${table(filtered(tab),c.fields,true)}</div>`;
+  bindList(tab);
  }
 }
-function bindCommon(c,rows){const qi=$('q');if(qi)qi.oninput=()=>{q=qi.value;render();const n=$('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+function filterSel(c){return `<select id="filter"><option value="">全部客戶/狀態</option>${[...clientList(),...new Set(data[c].map(r=>r.status).filter(Boolean))].map(x=>`<option ${filter===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`}
+function bindCommon(c,rows){const qi=$('q');if(qi)qi.oninput=()=>{q=qi.value;render();const n=$('q');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}};
  const ex=$('export');if(ex)ex.onclick=()=>exportCSV(c,rows||filtered(c));}
 function bindList(c){bindCommon(c);const f=$('filter');if(f)f.onchange=()=>{filter=f.value;render()};
- $('add').onclick=()=>openDlg(c,null);
+ const add=$('add');if(add)add.onclick=()=>openDlg(c,null);
  $('view').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openDlg(c,data[c].find(r=>r.id===b.dataset.edit)));
- $('view').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('確定刪除這筆資料？'))await deleteDoc(doc(db,c,b.dataset.del))});}
+ $('view').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('確定刪除這筆資料？'))await deleteDoc(doc(db,c,b.dataset.del))});
+ const cf=$('csvfile');if(cf)cf.onchange=e=>importCSV(c,e.target.files[0]);}
+async function importCSV(c,file){
+ if(!file)return;
+ const text=await file.text(),lines=text.trim().split(/\r?\n/),head=lines[0].split(',').map(s=>s.trim().replace(/^\ufeff/,''));
+ const fields=COLS[c].fields;let n=0;
+ for(const line of lines.slice(1)){
+  const vals=line.split(',').map(s=>s.trim().replace(/^"|"$/g,'')),obj={};
+  fields.forEach(([k,l],i)=>{const idx=head.indexOf(l)>=0?head.indexOf(l):head.indexOf(k);let val=idx>=0?vals[idx]:vals[i];
+   if(['gross','labor','health','deduction','net','amount','count','days'].includes(k))val=Number(val)||0;obj[k]=val??''});
+  await addDoc(collection(db,c),obj);n++;
+ }
+ const note=$('note');if(note)note.textContent=`已匯入 ${n} 筆至 ${COLS[c].label}`;
+}
 function openDlg(c,row){
  $('dlgtitle').textContent=(row?'編輯':'新增')+COLS[c].label;
  $('dlgfields').innerHTML=COLS[c].fields.map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(row?row[k]??'':'')}"></label>`).join('');
@@ -147,24 +213,10 @@ function openDlg(c,row){
  };
 }
 function exportCSV(c,rows){
- const cols=c==='allowedUsers'?[['id','信箱'],['name','姓名']]:COLS[c].fields;
+ const cols=c==='allowedUsers'?[['id','信箱'],['name','姓名']]:c==='workers'&&rows[0]&&'bill'in rows[0]?[['client','客戶'],['count','名冊人數'],['inSvc','在職人數'],['bill','本月請款']]:COLS[c].fields;
  const csv='\ufeff'+[cols.map(x=>x[1]).join(','),...rows.map(r=>cols.map(([k])=>`"${String(r[k]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=c+'.csv';a.click();
 }
-
-$('csvfile').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- const text=await file.text(),lines=text.trim().split(/\r?\n/),head=lines[0].split(',').map(s=>s.trim());
- const target=$('csvtarget').value,fields=COLS[target].fields;
- let n=0;
- for(const line of lines.slice(1)){
-  const vals=line.split(',').map(s=>s.trim().replace(/^"|"$/g,'')),obj={};
-  fields.forEach(([k,l],i)=>{const idx=head.indexOf(l)>=0?head.indexOf(l):head.indexOf(k);let val=idx>=0?vals[idx]:vals[i];
-   if(['gross','labor','health','deduction','net','amount','count','days'].includes(k))val=Number(val)||0;obj[k]=val??''});
-  await addDoc(collection(db,target),obj);n++;
- }
- $('note').textContent=`已匯入 ${n} 筆至 ${COLS[target].label}`;
-};
 </script><div id="scrollctl"><button id="sc-top" title="回到頂部">⇑</button><button id="sc-up" title="向上捲一頁">↑</button><span id="scrollpct">0%</span><button id="sc-down" title="向下捲一頁">↓</button><button id="sc-bottom" title="捲到底部">⇓</button></div>
 <script>
 const sc=document.getElementById('scrollctl');
