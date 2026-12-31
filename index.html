@@ -37,10 +37,7 @@ dialog{border:0;border-radius:16px;padding:24px;max-width:480px;width:92%}dialog
 <div id="app" class="layout" style="display:none">
 <nav id="tabs"></nav>
 <main>
-<div class="card"><button id="demo">一鍵載入示範資料</button><span class="tag">示範數據，非真實個資</span>
-<label class="sec" style="padding:9px 16px;border-radius:8px;background:#e7efe9;cursor:pointer">CSV 匯入（預留）<input type="file" id="csvfile" accept=".csv" hidden></label>
-<select id="csvtarget"><option value="workers">匯入至名冊</option><option value="payroll">匯入至計薪</option><option value="billing">匯入至請款</option><option value="travel">匯入至出入境</option><option value="agency">匯入至仲介請款</option><option value="tasks">匯入至待辦</option></select>
-<span id="note"></span></div>
+
 <section id="view"></section>
 </main></div>
 <dialog id="dlg"><form method="dialog"><h3 id="dlgtitle"></h3><div id="dlgfields"></div>
@@ -154,17 +151,7 @@ function exportCSV(c,rows){
  const csv='\ufeff'+[cols.map(x=>x[1]).join(','),...rows.map(r=>cols.map(([k])=>`"${String(r[k]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=c+'.csv';a.click();
 }
-$('demo').onclick=async()=>{
- if(!confirm('載入示範資料？（非真實個資）'))return;
- const demo={
-  workers:[{name:'示範人員甲',code:'DEMO001',client:'示範客戶A',nationality:'越南',status:'在職',hireDate:'2026-01-01',arcExpiry:'2027-01-01'},{name:'示範人員乙',code:'DEMO002',client:'示範客戶B',nationality:'印尼',status:'在職',hireDate:'2026-02-01',arcExpiry:'2027-02-01'}],
-  payroll:[{period:'2026-12',name:'示範人員甲',client:'示範客戶A',gross:30000,labor:700,health:450,deduction:3000,net:27000,payMethod:'匯款'},{period:'2026-12',name:'示範人員乙',client:'示範客戶B',gross:30000,labor:700,health:450,deduction:3000,net:27000,payMethod:'領現'}],
-  billing:[{period:'2026-12',client:'示範客戶A',count:1,amount:45000,status:'已請款'},{period:'2026-12',client:'示範客戶B',count:1,amount:45000,status:'已請款'}],
-  agency:[{period:'2026-12',agency:'示範仲介',client:'示範客戶A',count:1,amount:2000,status:'已請款'}],tasks:[{title:'示範待辦：核對考勤',owner:'業務',dueDate:'2026-12-30',status:'待處理',note:'示範'}],travel:[{name:'示範人員甲',client:'示範客戶A',exitDate:'2026-12-10',entryDate:'2026-12-24',status:'已入境',days:14}]
- };
- for(const [c,rows] of Object.entries(demo))for(const r of rows)await addDoc(collection(db,c),{...r,demo:true});
- $('note').textContent='示範資料已載入';
-};
+
 $('csvfile').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  const text=await file.text(),lines=text.trim().split(/\r?\n/),head=lines[0].split(',').map(s=>s.trim());
