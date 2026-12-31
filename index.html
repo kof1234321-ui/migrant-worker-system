@@ -15,7 +15,7 @@ table{width:100%;border-collapse:collapse;min-width:640px}td,th{padding:8px;bord
 .stat{background:#eef5f0;border-radius:10px;padding:16px}.stat b{font-size:24px;display:block}
 .tag{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:99px;font-size:12px}
 dialog{border:0;border-radius:12px;padding:20px;max-width:480px;width:92%}dialog label{display:block;margin:8px 0}dialog input,dialog select{width:100%}
-</style></head><body>
+@media print{header,nav,button{display:none}}</style></head><body>
 <header><b>移工業務管理</b><span><span id="user"></span> <button class="sec" id="signout" style="display:none">登出</button></span></header>
 <main>
 <div class="card" id="login"><h2>登入</h2><p>僅限管理員開通的 Google 帳號。所有開通同仁畫面相同。</p><button id="signin">使用 Google 登入</button><p id="msg"></p></div>
@@ -23,7 +23,7 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:480px;width:92%}dialog
 <nav id="tabs"></nav>
 <div class="card"><button id="demo">一鍵載入示範資料</button><span class="tag">示範數據，非真實個資</span>
 <label class="sec" style="padding:9px 16px;border-radius:8px;background:#e7efe9;cursor:pointer">CSV 匯入（預留）<input type="file" id="csvfile" accept=".csv" hidden></label>
-<select id="csvtarget"><option value="workers">匯入至名冊</option><option value="payroll">匯入至計薪</option><option value="billing">匯入至請款</option><option value="travel">匯入至出入境</option></select>
+<select id="csvtarget"><option value="workers">匯入至名冊</option><option value="payroll">匯入至計薪</option><option value="billing">匯入至請款</option><option value="travel">匯入至出入境</option><option value="agency">匯入至仲介請款</option><option value="tasks">匯入至待辦</option></select>
 <span id="note"></span></div>
 <section id="view"></section>
 </div></main>
@@ -42,10 +42,12 @@ const COLS={
  workers:{label:'名冊',fields:[['name','姓名'],['code','編號'],['client','客戶'],['nationality','國籍'],['status','狀態'],['hireDate','到職日'],['arcExpiry','居留證到期']]},
  payroll:{label:'計薪核對',fields:[['period','月份'],['name','姓名'],['client','客戶'],['gross','應領'],['labor','勞保自付'],['health','健保自付'],['deduction','扣除'],['net','實付'],['payMethod','發薪方式']]},
  billing:{label:'客戶請款',fields:[['period','月份'],['client','客戶'],['count','人數'],['amount','請款金額'],['status','狀態']]},
- travel:{label:'出入境記錄',fields:[['name','姓名'],['client','客戶'],['exitDate','出境日'],['entryDate','入境日'],['status','狀態'],['days','天數']]}
+ travel:{label:'出入境記錄',fields:[['name','姓名'],['client','客戶'],['exitDate','出境日'],['entryDate','入境日'],['status','狀態'],['days','天數']]},
+ agency:{label:'仲介請款',fields:[['period','月份'],['agency','仲介'],['client','客戶'],['count','筆數'],['amount','請款金額'],['status','狀態']]},
+ tasks:{label:'待辦流程',fields:[['title','事項'],['owner','負責人'],['dueDate','期限'],['status','狀態'],['note','備註']]}
 };
-const TABS=[['overview','總覽'],['workers','名冊'],['payroll','計薪核對'],['payslip','薪資明細'],['cash','領現名單'],['billing','客戶請款'],['travel','出入境記錄'],['accounts','帳號權限管理']];
-let tab='overview',data={workers:[],payroll:[],billing:[],travel:[],allowedUsers:[]},q='',filter='';
+const TABS=[['overview','總覽'],['workers','名冊'],['payroll','計薪核對'],['payslip','薪資明細'],['cash','領現名單'],['billing','客戶請款'],['travel','出入境記錄'],['agency','仲介請款'],['expiry','文件到期'],['tasks','待辦流程'],['missing','缺漏資料'],['accounts','帳號權限管理']];
+let tab='overview',data={workers:[],payroll:[],billing:[],travel:[],agency:[],tasks:[],allowedUsers:[]},q='',filter='';
 $('tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join('');
 $('tabs').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;q='';filter='';render()}};
 $('signin').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$('msg').textContent=e.message);
@@ -82,20 +84,29 @@ function render(){
    <div class="stat">在職<b>${data.workers.filter(r=>r.status==='在職').length}</b></div>
    <div class="stat">計薪實付合計<b>${money(net)}</b></div>
    <div class="stat">領現人數<b>${cash.length}</b>${money(cash.reduce((s,r)=>s+Number(r.net||0),0))}</div>
-   <div class="stat">客戶請款合計<b>${money(bill)}</b></div>
+   <div class="stat">應收款合計<b>${money(bill)}</b><button class="sec" id="recvbtn">展開各客戶</button><div id="recv" style="display:none">${data.billing.map(r=>`<p>${esc(r.client)}：${money(r.amount)}（${bill?((r.amount/bill)*100).toFixed(1):0}%）</p>`).join('')}</div></div>
    <div class="stat">出入境記錄<b>${data.travel.length}</b></div></div></div>`;
+  const rb=$('recvbtn');if(rb)rb.onclick=()=>{const d=$('recv');d.style.display=d.style.display==='none'?'block':'none'};
  }else if(COLS[tab]){
   const c=COLS[tab];
   v.innerHTML=`<div class="card"><h2>${c.label}</h2>${toolbar(`<select id="filter"><option value="">全部客戶/狀態</option>${[...clients(),...new Set(data[tab].map(r=>r.status).filter(Boolean))].map(x=>`<option ${filter===x?'selected':''}>${esc(x)}</option>`).join('')}</select><button id="add">新增</button>`)}${table(filtered(tab),c.fields,true)}</div>`;
   bindList(tab);
  }else if(tab==='payslip'){
   const rows=filtered('payroll');
-  v.innerHTML=`<div class="card"><h2>薪資明細</h2>${toolbar()}${rows.map(r=>`<div class="card"><h3>${esc(r.name)}（${esc(r.period)}）</h3><p>客戶：${esc(r.client)}｜應領 ${money(r.gross)}｜勞保自付 ${money(r.labor)}｜健保自付 ${money(r.health)}｜扣除 ${money(r.deduction)}｜<b>實付 ${money(r.net)}</b>｜${esc(r.payMethod)}</p></div>`).join('')||'無資料'}</div>`;
-  bindCommon('payroll');
+  v.innerHTML=`<div class="card"><h2>薪資明細</h2>${toolbar('<button class="sec" id="print">列印</button>')}${rows.map(r=>`<div class="card"><h3>${esc(r.name)}（${esc(r.period)}）</h3><p>客戶：${esc(r.client)}｜應領 ${money(r.gross)}｜勞保自付 ${money(r.labor)}｜健保自付 ${money(r.health)}｜扣除 ${money(r.deduction)}｜<b>實付 ${money(r.net)}</b>｜${esc(r.payMethod)}</p></div>`).join('')||'無資料'}</div>`;
+  bindCommon('payroll');const pr=$('print');if(pr)pr.onclick=()=>window.print();
  }else if(tab==='cash'){
   const rows=data.payroll.filter(r=>r.payMethod==='領現'&&(!q||JSON.stringify(r).includes(q)));
   v.innerHTML=`<div class="card"><h2>領現名單</h2>${toolbar()}<p>共 ${rows.length} 人，合計 ${money(rows.reduce((s,r)=>s+Number(r.net||0),0))}</p>${table(rows,COLS.payroll.fields,false)}</div>`;
   bindCommon('payroll',rows);
+ }else if(tab==='expiry'){
+  const now=new Date(),rows=data.workers.map(r=>({name:r.name,client:r.client,arc:r.arc||'',arcExpiry:r.arcExpiry||'',passportExpiry:r.passportExpiry||''})).filter(r=>!q||JSON.stringify(r).includes(q));
+  const soon=rows.filter(r=>r.arcExpiry&&((new Date(r.arcExpiry)-now)/864e5)<=90);
+  v.innerHTML=`<div class="card"><h2>文件到期提醒</h2>${toolbar()}<p>90天內居留證到期：${soon.length} 人（無到期日欄位者顯示空白，請於名冊補齊）</p>${table(rows,[['name','姓名'],['client','客戶'],['arc','居留證號'],['arcExpiry','居留證到期'],['passportExpiry','護照到期']],false)}</div>`;
+  bindCommon('workers',rows);
+ }else if(tab==='missing'){
+  const noArc=data.workers.filter(r=>!r.arc),cash=data.payroll.filter(r=>r.payMethod==='領現');
+  v.innerHTML=`<div class="card"><h2>缺漏資料清單</h2><p>缺居留證號：${noArc.length} 人</p>${table(noArc,[['name','姓名'],['client','客戶'],['code','編號']],false)}<p>無帳號推定領現：${cash.length} 人，合計 ${money(cash.reduce((s,r)=>s+Number(r.net||0),0))}</p>${table(cash,COLS.payroll.fields,false)}</div>`;
  }else if(tab==='accounts'){
   v.innerHTML=`<div class="card"><h2>帳號權限管理</h2><p>開通名單由管理員維護；新增同仁 Google 信箱即開通，刪除即停用。</p>
   <input id="newemail" placeholder="同仁 Google 信箱"><button id="adduser">開通</button>
@@ -133,7 +144,7 @@ $('demo').onclick=async()=>{
   workers:[{name:'示範人員甲',code:'DEMO001',client:'示範客戶A',nationality:'越南',status:'在職',hireDate:'2026-01-01',arcExpiry:'2027-01-01'},{name:'示範人員乙',code:'DEMO002',client:'示範客戶B',nationality:'印尼',status:'在職',hireDate:'2026-02-01',arcExpiry:'2027-02-01'}],
   payroll:[{period:'2026-12',name:'示範人員甲',client:'示範客戶A',gross:30000,labor:700,health:450,deduction:3000,net:27000,payMethod:'匯款'},{period:'2026-12',name:'示範人員乙',client:'示範客戶B',gross:30000,labor:700,health:450,deduction:3000,net:27000,payMethod:'領現'}],
   billing:[{period:'2026-12',client:'示範客戶A',count:1,amount:45000,status:'已請款'},{period:'2026-12',client:'示範客戶B',count:1,amount:45000,status:'已請款'}],
-  travel:[{name:'示範人員甲',client:'示範客戶A',exitDate:'2026-12-10',entryDate:'2026-12-24',status:'已入境',days:14}]
+  agency:[{period:'2026-12',agency:'示範仲介',client:'示範客戶A',count:1,amount:2000,status:'已請款'}],tasks:[{title:'示範待辦：核對考勤',owner:'業務',dueDate:'2026-12-30',status:'待處理',note:'示範'}],travel:[{name:'示範人員甲',client:'示範客戶A',exitDate:'2026-12-10',entryDate:'2026-12-24',status:'已入境',days:14}]
  };
  for(const [c,rows] of Object.entries(demo))for(const r of rows)await addDoc(collection(db,c),{...r,demo:true});
  $('note').textContent='示範資料已載入';
