@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>移工業務管理</title><style>body{font-family:system-ui;margin:0;background:#f4f6f4;color:#17352a}header{background:#14532d;color:#fff;padding:16px 20px;display:flex;justify-content:space-between}main{max-width:1000px;margin:20px auto;padding:0 16px}.card{background:#fff;border-radius:12px;padding:20px;margin:12px 0;box-shadow:0 1px 4px #0001}button{background:#14532d;color:#fff;border:0;padding:10px 18px;border-radius:8px;cursor:pointer}input{padding:8px;border:1px solid #ccc;border-radius:8px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}</style></head>
+<body><header><b>移工業務管理</b><span id="user"></span></header><main>
+<div class="card" id="login"><h2>登入</h2><p>僅限管理員開通的 Google 帳號。</p><button id="signin">使用 Google 登入</button><p id="msg"></p></div>
+<div id="app" style="display:none">
+<div class="card"><h2>總覽（示範資料）</h2><p id="summary">載入中…</p></div>
+<div class="card"><h2>名冊</h2><input id="q" placeholder="搜尋姓名"><button id="add">新增示範人員</button><table><thead><tr><th>姓名</th><th>客戶</th><th>狀態</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="card"><button id="signout">登出</button></div></div></main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,collection,addDoc,onSnapshot,query,orderBy}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAjODJqIadXC9nzXrUkqz751Icjqg6uTUU",authDomain:"migrant-worker-system.firebaseapp.com",projectId:"migrant-worker-system",storageBucket:"migrant-worker-system.firebasestorage.app",messagingSenderId:"926695733885",appId:"1:926695733885:web:575699ac2a91ca42348f14"});
+const auth=getAuth(app),db=getFirestore(app);
+signin.onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>msg.textContent=e.message);
+signout.onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+ if(!u){login.style.display='block';appEl(false);return}
+ user.textContent=u.email;
+ onSnapshot(collection(db,'workers'),s=>{
+   login.style.display='none';appEl(true);
+   const data=s.docs.map(d=>d.data());
+   summary.textContent=`名冊 ${data.length} 人（示範）`;
+   render(data);
+ },e=>{msg.textContent='此帳號尚未開通，請聯絡管理員。';login.style.display='block';appEl(false)});
+});
+function appEl(v){document.getElementById('app').style.display=v?'block':'none'}
+let all=[];function render(data){all=data;rows.innerHTML=data.filter(x=>!q.value||x.name.includes(q.value)).map(x=>`<tr><td>${x.name}</td><td>${x.client}</td><td>${x.status}</td></tr>`).join('')}
+q.oninput=()=>render(all);
+add.onclick=async()=>{await addDoc(collection(db,'workers'),{name:'示範人員'+Math.floor(Math.random()*1000),client:'示範客戶',status:'在職',createdAt:Date.now()})};
+</script></body></html>
