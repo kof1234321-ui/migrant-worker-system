@@ -40,7 +40,7 @@ const money=n=>'NT$'+Number(n||0).toLocaleString('zh-TW');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COLS={
  workers:{label:'名冊',fields:[['name','姓名'],['code','編號'],['client','客戶'],['nationality','國籍'],['status','狀態'],['hireDate','到職日'],['arcExpiry','居留證到期']]},
- payroll:{label:'計薪核對',fields:[['period','月份'],['name','姓名'],['client','客戶'],['gross','應發'],['labor','勞保自付'],['health','健保自付'],['deductions','扣款合計'],['net','實付'],['payMethod','發薪方式']]},
+ payroll:{label:'計薪核對',fields:[['period','月份'],['name','姓名'],['client','客戶'],['gross','應領'],['labor','勞保自付'],['health','健保自付'],['deduction','扣除'],['net','實付'],['payMethod','發薪方式']]},
  billing:{label:'客戶請款',fields:[['period','月份'],['client','客戶'],['count','人數'],['amount','請款金額'],['status','狀態']]},
  travel:{label:'出入境記錄',fields:[['name','姓名'],['client','客戶'],['exitDate','出境日'],['entryDate','入境日'],['status','狀態'],['days','天數']]}
 };
@@ -68,7 +68,7 @@ function table(rows,cols,actions){
  return `<table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}${actions?'<th>操作</th>':''}</tr></thead><tbody>${
  rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(fmt(c[0],r[c[0]]))}</td>`).join('')}${actions?`<td><button class="sec" data-edit="${r.id}">編輯</button><button class="danger" data-del="${r.id}">刪除</button></td>`:''}</tr>`).join('')||'<tr><td>無資料</td></tr>'}</tbody></table>`;
 }
-const fmt=(k,v)=>['gross','labor','health','deductions','net','amount'].includes(k)?money(v):v;
+const fmt=(k,v)=>['gross','labor','health','deduction','net','amount'].includes(k)?money(v):v;
 function filtered(c){return data[c].filter(r=>(!q||JSON.stringify(r).includes(q))&&(!filter||r.client===filter||r.status===filter))}
 function clients(){return [...new Set(data.workers.map(r=>r.client).filter(Boolean))]}
 function render(){
@@ -90,7 +90,7 @@ function render(){
   bindList(tab);
  }else if(tab==='payslip'){
   const rows=filtered('payroll');
-  v.innerHTML=`<div class="card"><h2>薪資明細</h2>${toolbar()}${rows.map(r=>`<div class="card"><h3>${esc(r.name)}（${esc(r.period)}）</h3><p>客戶：${esc(r.client)}｜應發 ${money(r.gross)}｜勞保自付 ${money(r.labor)}｜健保自付 ${money(r.health)}｜扣款合計 ${money(r.deductions)}｜<b>實付 ${money(r.net)}</b>｜${esc(r.payMethod)}</p></div>`).join('')||'無資料'}</div>`;
+  v.innerHTML=`<div class="card"><h2>薪資明細</h2>${toolbar()}${rows.map(r=>`<div class="card"><h3>${esc(r.name)}（${esc(r.period)}）</h3><p>客戶：${esc(r.client)}｜應領 ${money(r.gross)}｜勞保自付 ${money(r.labor)}｜健保自付 ${money(r.health)}｜扣除 ${money(r.deduction)}｜<b>實付 ${money(r.net)}</b>｜${esc(r.payMethod)}</p></div>`).join('')||'無資料'}</div>`;
   bindCommon('payroll');
  }else if(tab==='cash'){
   const rows=data.payroll.filter(r=>r.payMethod==='領現'&&(!q||JSON.stringify(r).includes(q)));
@@ -117,7 +117,7 @@ function openDlg(c,row){
  $('dlg').showModal();
  $('dlgsave').onclick=async()=>{
   const obj={};COLS[c].fields.forEach(([k])=>{let val=document.querySelector(`[name="${k}"]`).value;
-   if(['gross','labor','health','deductions','net','amount','count','days'].includes(k))val=Number(val)||0;obj[k]=val});
+   if(['gross','labor','health','deduction','net','amount','count','days'].includes(k))val=Number(val)||0;obj[k]=val});
   if(row)await updateDoc(doc(db,c,row.id),obj);else await addDoc(collection(db,c),obj);
   $('dlg').close();
  };
@@ -131,7 +131,7 @@ $('demo').onclick=async()=>{
  if(!confirm('載入示範資料？（非真實個資）'))return;
  const demo={
   workers:[{name:'示範人員甲',code:'DEMO001',client:'示範客戶A',nationality:'越南',status:'在職',hireDate:'2026-01-01',arcExpiry:'2027-01-01'},{name:'示範人員乙',code:'DEMO002',client:'示範客戶B',nationality:'印尼',status:'在職',hireDate:'2026-02-01',arcExpiry:'2027-02-01'}],
-  payroll:[{period:'2026-12',name:'示範人員甲',client:'示範客戶A',gross:30000,labor:700,health:450,deductions:3000,net:27000,payMethod:'匯款'},{period:'2026-12',name:'示範人員乙',client:'示範客戶B',gross:30000,labor:700,health:450,deductions:3000,net:27000,payMethod:'領現'}],
+  payroll:[{period:'2026-12',name:'示範人員甲',client:'示範客戶A',gross:30000,labor:700,health:450,deduction:3000,net:27000,payMethod:'匯款'},{period:'2026-12',name:'示範人員乙',client:'示範客戶B',gross:30000,labor:700,health:450,deduction:3000,net:27000,payMethod:'領現'}],
   billing:[{period:'2026-12',client:'示範客戶A',count:1,amount:45000,status:'已請款'},{period:'2026-12',client:'示範客戶B',count:1,amount:45000,status:'已請款'}],
   travel:[{name:'示範人員甲',client:'示範客戶A',exitDate:'2026-12-10',entryDate:'2026-12-24',status:'已入境',days:14}]
  };
@@ -146,7 +146,7 @@ $('csvfile').onchange=async e=>{
  for(const line of lines.slice(1)){
   const vals=line.split(',').map(s=>s.trim().replace(/^"|"$/g,'')),obj={};
   fields.forEach(([k,l],i)=>{const idx=head.indexOf(l)>=0?head.indexOf(l):head.indexOf(k);let val=idx>=0?vals[idx]:vals[i];
-   if(['gross','labor','health','deductions','net','amount','count','days'].includes(k))val=Number(val)||0;obj[k]=val??''});
+   if(['gross','labor','health','deduction','net','amount','count','days'].includes(k))val=Number(val)||0;obj[k]=val??''});
   await addDoc(collection(db,target),obj);n++;
  }
  $('note').textContent=`已匯入 ${n} 筆至 ${COLS[target].label}`;
