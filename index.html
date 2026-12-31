@@ -1,31 +1,154 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>移工業務管理</title><style>body{font-family:system-ui;margin:0;background:#f4f6f4;color:#17352a}header{background:#14532d;color:#fff;padding:16px 20px;display:flex;justify-content:space-between}main{max-width:1000px;margin:20px auto;padding:0 16px}.card{background:#fff;border-radius:12px;padding:20px;margin:12px 0;box-shadow:0 1px 4px #0001}button{background:#14532d;color:#fff;border:0;padding:10px 18px;border-radius:8px;cursor:pointer}input{padding:8px;border:1px solid #ccc;border-radius:8px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}</style></head>
-<body><header><b>移工業務管理</b><span id="user"></span></header><main>
-<div class="card" id="login"><h2>登入</h2><p>僅限管理員開通的 Google 帳號。</p><button id="signin">使用 Google 登入</button><p id="msg"></p></div>
+<title>移工業務管理</title><style>
+*{box-sizing:border-box}body{font-family:system-ui,"Microsoft JhengHei",sans-serif;margin:0;background:#f4f6f4;color:#17352a}
+header{background:#14532d;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+main{max-width:1200px;margin:16px auto;padding:0 14px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+nav button{background:#fff;color:#14532d;border:1px solid #14532d}
+nav button.on{background:#14532d;color:#fff}
+.card{background:#fff;border-radius:12px;padding:18px;margin:12px 0;box-shadow:0 1px 4px #0001;overflow-x:auto}
+button{background:#14532d;color:#fff;border:0;padding:9px 16px;border-radius:8px;cursor:pointer;margin:2px}
+button.sec{background:#e7efe9;color:#14532d}button.danger{background:#b91c1c}
+input,select{padding:8px;border:1px solid #ccc;border-radius:8px;margin:2px}
+table{width:100%;border-collapse:collapse;min-width:640px}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#eef5f0;border-radius:10px;padding:16px}.stat b{font-size:24px;display:block}
+.tag{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:99px;font-size:12px}
+dialog{border:0;border-radius:12px;padding:20px;max-width:480px;width:92%}dialog label{display:block;margin:8px 0}dialog input,dialog select{width:100%}
+</style></head><body>
+<header><b>移工業務管理</b><span><span id="user"></span> <button class="sec" id="signout" style="display:none">登出</button></span></header>
+<main>
+<div class="card" id="login"><h2>登入</h2><p>僅限管理員開通的 Google 帳號。所有開通同仁畫面相同。</p><button id="signin">使用 Google 登入</button><p id="msg"></p></div>
 <div id="app" style="display:none">
-<div class="card"><h2>總覽（示範資料）</h2><p id="summary">載入中…</p></div>
-<div class="card"><h2>名冊</h2><input id="q" placeholder="搜尋姓名"><button id="add">新增示範人員</button><table><thead><tr><th>姓名</th><th>客戶</th><th>狀態</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div class="card"><button id="signout">登出</button></div></div></main>
+<nav id="tabs"></nav>
+<div class="card"><button id="demo">一鍵載入示範資料</button><span class="tag">示範數據，非真實個資</span>
+<label class="sec" style="padding:9px 16px;border-radius:8px;background:#e7efe9;cursor:pointer">CSV 匯入（預留）<input type="file" id="csvfile" accept=".csv" hidden></label>
+<select id="csvtarget"><option value="workers">匯入至名冊</option><option value="payroll">匯入至計薪</option><option value="billing">匯入至請款</option><option value="travel">匯入至出入境</option></select>
+<span id="note"></span></div>
+<section id="view"></section>
+</div></main>
+<dialog id="dlg"><form method="dialog"><h3 id="dlgtitle"></h3><div id="dlgfields"></div>
+<button type="button" id="dlgsave">儲存</button><button type="button" class="sec" onclick="dlg.close()">取消</button></form></dialog>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,addDoc,onSnapshot,query,orderBy}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,collection,addDoc,doc,setDoc,updateDoc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAjODJqIadXC9nzXrUkqz751Icjqg6uTUU",authDomain:"migrant-worker-system.firebaseapp.com",projectId:"migrant-worker-system",storageBucket:"migrant-worker-system.firebasestorage.app",messagingSenderId:"926695733885",appId:"1:926695733885:web:575699ac2a91ca42348f14"});
 const auth=getAuth(app),db=getFirestore(app);
-signin.onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>msg.textContent=e.message);
-signout.onclick=()=>signOut(auth);
+const $=id=>document.getElementById(id);
+const money=n=>'NT$'+Number(n||0).toLocaleString('zh-TW');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COLS={
+ workers:{label:'名冊',fields:[['name','姓名'],['code','編號'],['client','客戶'],['nationality','國籍'],['status','狀態'],['hireDate','到職日'],['arcExpiry','居留證到期']]},
+ payroll:{label:'計薪核對',fields:[['period','月份'],['name','姓名'],['client','客戶'],['gross','應發'],['labor','勞保自付'],['health','健保自付'],['deductions','扣款合計'],['net','實付'],['payMethod','發薪方式']]},
+ billing:{label:'客戶請款',fields:[['period','月份'],['client','客戶'],['count','人數'],['amount','請款金額'],['status','狀態']]},
+ travel:{label:'出入境記錄',fields:[['name','姓名'],['client','客戶'],['exitDate','出境日'],['entryDate','入境日'],['status','狀態'],['days','天數']]}
+};
+const TABS=[['overview','總覽'],['workers','名冊'],['payroll','計薪核對'],['payslip','薪資明細'],['cash','領現名單'],['billing','客戶請款'],['travel','出入境記錄'],['accounts','帳號權限管理']];
+let tab='overview',data={workers:[],payroll:[],billing:[],travel:[],allowedUsers:[]},q='',filter='';
+$('tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join('');
+$('tabs').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;q='';filter='';render()}};
+$('signin').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$('msg').textContent=e.message);
+$('signout').onclick=()=>signOut(auth);
+let unsubs=[];
 onAuthStateChanged(auth,u=>{
- if(!u){login.style.display='block';appEl(false);return}
- user.textContent=u.email;
- onSnapshot(collection(db,'workers'),s=>{
-   login.style.display='none';appEl(true);
-   const data=s.docs.map(d=>d.data());
-   summary.textContent=`名冊 ${data.length} 人（示範）`;
-   render(data);
- },e=>{msg.textContent='此帳號尚未開通，請聯絡管理員。';login.style.display='block';appEl(false)});
+ unsubs.forEach(f=>f());unsubs=[];
+ if(!u){$('login').style.display='block';$('app').style.display='none';$('signout').style.display='none';$('user').textContent='';return}
+ $('user').textContent=u.email;$('signout').style.display='';
+ let denied=false;
+ for(const c of [...Object.keys(COLS),'allowedUsers']){
+  unsubs.push(onSnapshot(collection(db,c),s=>{
+   data[c]=s.docs.map(d=>({id:d.id,...d.data()}));
+   $('login').style.display='none';$('app').style.display='block';render();
+  },e=>{if(!denied){denied=true;$('msg').textContent='此帳號尚未開通，請聯絡管理員。';$('login').style.display='block';$('app').style.display='none'}}));
+ }
 });
-function appEl(v){document.getElementById('app').style.display=v?'block':'none'}
-let all=[];function render(data){all=data;rows.innerHTML=data.filter(x=>!q.value||x.name.includes(q.value)).map(x=>`<tr><td>${x.name}</td><td>${x.client}</td><td>${x.status}</td></tr>`).join('')}
-q.oninput=()=>render(all);
-add.onclick=async()=>{await addDoc(collection(db,'workers'),{name:'示範人員'+Math.floor(Math.random()*1000),client:'示範客戶',status:'在職',createdAt:Date.now()})};
+function toolbar(extra=''){return `<div><input id="q" placeholder="搜尋關鍵字" value="${esc(q)}">${extra}<button class="sec" id="export">匯出 CSV</button></div>`}
+function table(rows,cols,actions){
+ return `<table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}${actions?'<th>操作</th>':''}</tr></thead><tbody>${
+ rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(fmt(c[0],r[c[0]]))}</td>`).join('')}${actions?`<td><button class="sec" data-edit="${r.id}">編輯</button><button class="danger" data-del="${r.id}">刪除</button></td>`:''}</tr>`).join('')||'<tr><td>無資料</td></tr>'}</tbody></table>`;
+}
+const fmt=(k,v)=>['gross','labor','health','deductions','net','amount'].includes(k)?money(v):v;
+function filtered(c){return data[c].filter(r=>(!q||JSON.stringify(r).includes(q))&&(!filter||r.client===filter||r.status===filter))}
+function clients(){return [...new Set(data.workers.map(r=>r.client).filter(Boolean))]}
+function render(){
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ const v=$('view');
+ if(tab==='overview'){
+  const net=data.payroll.reduce((s,r)=>s+Number(r.net||0),0),bill=data.billing.reduce((s,r)=>s+Number(r.amount||0),0);
+  const cash=data.payroll.filter(r=>r.payMethod==='領現');
+  v.innerHTML=`<div class="card"><h2>總覽</h2><div class="grid">
+   <div class="stat">名冊人數<b>${data.workers.length}</b></div>
+   <div class="stat">在職<b>${data.workers.filter(r=>r.status==='在職').length}</b></div>
+   <div class="stat">計薪實付合計<b>${money(net)}</b></div>
+   <div class="stat">領現人數<b>${cash.length}</b>${money(cash.reduce((s,r)=>s+Number(r.net||0),0))}</div>
+   <div class="stat">客戶請款合計<b>${money(bill)}</b></div>
+   <div class="stat">出入境記錄<b>${data.travel.length}</b></div></div></div>`;
+ }else if(COLS[tab]){
+  const c=COLS[tab];
+  v.innerHTML=`<div class="card"><h2>${c.label}</h2>${toolbar(`<select id="filter"><option value="">全部客戶/狀態</option>${[...clients(),...new Set(data[tab].map(r=>r.status).filter(Boolean))].map(x=>`<option ${filter===x?'selected':''}>${esc(x)}</option>`).join('')}</select><button id="add">新增</button>`)}${table(filtered(tab),c.fields,true)}</div>`;
+  bindList(tab);
+ }else if(tab==='payslip'){
+  const rows=filtered('payroll');
+  v.innerHTML=`<div class="card"><h2>薪資明細</h2>${toolbar()}${rows.map(r=>`<div class="card"><h3>${esc(r.name)}（${esc(r.period)}）</h3><p>客戶：${esc(r.client)}｜應發 ${money(r.gross)}｜勞保自付 ${money(r.labor)}｜健保自付 ${money(r.health)}｜扣款合計 ${money(r.deductions)}｜<b>實付 ${money(r.net)}</b>｜${esc(r.payMethod)}</p></div>`).join('')||'無資料'}</div>`;
+  bindCommon('payroll');
+ }else if(tab==='cash'){
+  const rows=data.payroll.filter(r=>r.payMethod==='領現'&&(!q||JSON.stringify(r).includes(q)));
+  v.innerHTML=`<div class="card"><h2>領現名單</h2>${toolbar()}<p>共 ${rows.length} 人，合計 ${money(rows.reduce((s,r)=>s+Number(r.net||0),0))}</p>${table(rows,COLS.payroll.fields,false)}</div>`;
+  bindCommon('payroll',rows);
+ }else if(tab==='accounts'){
+  v.innerHTML=`<div class="card"><h2>帳號權限管理</h2><p>開通名單由管理員維護；新增同仁 Google 信箱即開通，刪除即停用。</p>
+  <input id="newemail" placeholder="同仁 Google 信箱"><button id="adduser">開通</button>
+  ${table(data.allowedUsers,[['id','信箱'],['name','姓名/備註']],true)}</div>`;
+  $('adduser').onclick=async()=>{const e=$('newemail').value.trim();if(e)await setDoc(doc(db,'allowedUsers',e),{name:''})};
+  v.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('確定停用此帳號？'))await deleteDoc(doc(db,'allowedUsers',b.dataset.del))});
+  v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const n=prompt('姓名/備註');if(n!==null)updateDoc(doc(db,'allowedUsers',b.dataset.edit),{name:n})});
+ }
+}
+function bindCommon(c,rows){const qi=$('q');if(qi)qi.oninput=()=>{q=qi.value;render();const n=$('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+ const ex=$('export');if(ex)ex.onclick=()=>exportCSV(c,rows||filtered(c));}
+function bindList(c){bindCommon(c);const f=$('filter');if(f)f.onchange=()=>{filter=f.value;render()};
+ $('add').onclick=()=>openDlg(c,null);
+ $('view').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openDlg(c,data[c].find(r=>r.id===b.dataset.edit)));
+ $('view').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('確定刪除這筆資料？'))await deleteDoc(doc(db,c,b.dataset.del))});}
+function openDlg(c,row){
+ $('dlgtitle').textContent=(row?'編輯':'新增')+COLS[c].label;
+ $('dlgfields').innerHTML=COLS[c].fields.map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(row?row[k]??'':'')}"></label>`).join('');
+ $('dlg').showModal();
+ $('dlgsave').onclick=async()=>{
+  const obj={};COLS[c].fields.forEach(([k])=>{let val=document.querySelector(`[name="${k}"]`).value;
+   if(['gross','labor','health','deductions','net','amount','count','days'].includes(k))val=Number(val)||0;obj[k]=val});
+  if(row)await updateDoc(doc(db,c,row.id),obj);else await addDoc(collection(db,c),obj);
+  $('dlg').close();
+ };
+}
+function exportCSV(c,rows){
+ const cols=c==='allowedUsers'?[['id','信箱'],['name','姓名']]:COLS[c].fields;
+ const csv='\ufeff'+[cols.map(x=>x[1]).join(','),...rows.map(r=>cols.map(([k])=>`"${String(r[k]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=c+'.csv';a.click();
+}
+$('demo').onclick=async()=>{
+ if(!confirm('載入示範資料？（非真實個資）'))return;
+ const demo={
+  workers:[{name:'示範人員甲',code:'DEMO001',client:'示範客戶A',nationality:'越南',status:'在職',hireDate:'2026-01-01',arcExpiry:'2027-01-01'},{name:'示範人員乙',code:'DEMO002',client:'示範客戶B',nationality:'印尼',status:'在職',hireDate:'2026-02-01',arcExpiry:'2027-02-01'}],
+  payroll:[{period:'2026-12',name:'示範人員甲',client:'示範客戶A',gross:30000,labor:700,health:450,deductions:3000,net:27000,payMethod:'匯款'},{period:'2026-12',name:'示範人員乙',client:'示範客戶B',gross:30000,labor:700,health:450,deductions:3000,net:27000,payMethod:'領現'}],
+  billing:[{period:'2026-12',client:'示範客戶A',count:1,amount:45000,status:'已請款'},{period:'2026-12',client:'示範客戶B',count:1,amount:45000,status:'已請款'}],
+  travel:[{name:'示範人員甲',client:'示範客戶A',exitDate:'2026-12-10',entryDate:'2026-12-24',status:'已入境',days:14}]
+ };
+ for(const [c,rows] of Object.entries(demo))for(const r of rows)await addDoc(collection(db,c),{...r,demo:true});
+ $('note').textContent='示範資料已載入';
+};
+$('csvfile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const text=await file.text(),lines=text.trim().split(/\r?\n/),head=lines[0].split(',').map(s=>s.trim());
+ const target=$('csvtarget').value,fields=COLS[target].fields;
+ let n=0;
+ for(const line of lines.slice(1)){
+  const vals=line.split(',').map(s=>s.trim().replace(/^"|"$/g,'')),obj={};
+  fields.forEach(([k,l],i)=>{const idx=head.indexOf(l)>=0?head.indexOf(l):head.indexOf(k);let val=idx>=0?vals[idx]:vals[i];
+   if(['gross','labor','health','deductions','net','amount','count','days'].includes(k))val=Number(val)||0;obj[k]=val??''});
+  await addDoc(collection(db,target),obj);n++;
+ }
+ $('note').textContent=`已匯入 ${n} 筆至 ${COLS[target].label}`;
+};
 </script></body></html>
